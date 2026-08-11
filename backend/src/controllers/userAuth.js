@@ -1,24 +1,25 @@
-const User = require('../models/User')
+const User = require('../models/userSchema')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const validator = require('validator')
+const redisClient = require('../config/redis')
 
 // Helper
 const generateToken = (id, emailId) => {
   return jwt.sign(
     { _id: id, emailId },
-    process.env.JWT_SECRET,
+    process.env.JWT_KEY,
     { expiresIn: '7d' }
   )
 }
 
-// POST /api/auth/signup
-const signUp = async (req, res) => {
+// POST /user/register
+const register = async (req, res) => {
   try {
-    const { username, emailId, password } = req.body
+    const { firstName, emailId, password } = req.body
 
     // 1. Check all fields
-    if (!username || !emailId || !password) {
+    if (!firstName || !emailId || !password) {
       return res.status(400).json({ message: 'All fields are required' })
     }
 
@@ -28,9 +29,7 @@ const signUp = async (req, res) => {
     }
 
     // 3. Check if user already exists
-    const userExists = await User.findOne({
-      $or: [{ emailId }, { username }],
-    })
+    const userExists = await User.findOne({ emailId })
     if (userExists) {
       return res.status(400).json({ message: 'User already exists' })
     }
@@ -40,7 +39,7 @@ const signUp = async (req, res) => {
 
     // 5. Create user
     const user = await User.create({
-      username,
+      firstName,
       emailId,
       password: hashedPassword,
     })
@@ -50,7 +49,7 @@ const signUp = async (req, res) => {
     res.cookie('token', token, { maxAge: 7 * 24 * 60 * 60 * 1000, httpOnly: true })
     res.status(201).json({
       _id: user._id,
-      username: user.username,
+      firstName: user.firstName,
       emailId: user.emailId,
       token,
     })
@@ -59,7 +58,7 @@ const signUp = async (req, res) => {
   }
 }
 
-// POST /api/auth/login
+// POST /user/login
 const login = async (req, res) => {
   try {
     const { emailId, password } = req.body
@@ -80,7 +79,7 @@ const login = async (req, res) => {
       return res.status(401).json({ message: 'Invalid credentials' })
     }
 
-    // 4. Compare password — plain first, hash second
+    // 4. Compare password
     const match = await bcrypt.compare(password, user.password)
     if (!match) {
       return res.status(401).json({ message: 'Invalid credentials' })
@@ -91,7 +90,7 @@ const login = async (req, res) => {
     res.cookie('token', token, { maxAge: 7 * 24 * 60 * 60 * 1000, httpOnly: true })
     res.status(200).json({
       _id: user._id,
-      username: user.username,
+      firstName: user.firstName,
       emailId: user.emailId,
       token,
     })
@@ -100,4 +99,34 @@ const login = async (req, res) => {
   }
 }
 
-module.exports = { signUp, login }
+// POST /user/logout  (must run after userMiddleware, needs req.cookies.token)
+const logout = async (req, res) => {
+  try {
+    const { token } = req.cookies
+    if (!token) {
+      return res.status(400).json({ message: 'Token is not present' })
+    }
+
+    const payload = jwt.decode(token)
+
+    // blacklist the token until it would have naturally expired
+    await redisClient.set(`token:${token}`, 'Blocked')
+    await redisClient.expireAt(`token:${token}`, payload.exp)
+
+    res.cookie('token', null, { expires: new Date(Date.now()) })
+    res.status(200).json({ message: 'Logged out successfully' })
+  } catch (e) {
+    res.status(500).json({ message: e.message })
+  }
+}
+
+// GET /user/getProfile  (must run after userMiddleware, needs req.result)
+const getProfile = async (req, res) => {
+  try {
+    res.status(200).json(req.result)
+  } catch (e) {
+    res.status(400).json({ message: e.message })
+  }
+}
+
+module.exports = { register, login, logout, getProfile }

@@ -2,7 +2,8 @@ const express= require(`express`);
 const cookieParser= require(`cookie-parser`)
 const app = express();
 require('dotenv').config()
-const main= require(`../config/db`);
+const main= require(`./config/db`);
+const authRouter = require('./routes/auth')
 
 
 app.use(express.json());

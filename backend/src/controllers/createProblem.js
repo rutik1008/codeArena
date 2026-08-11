@@ -1,151 +1,147 @@
-const {getLanguageById,submitBatch,submitToken} = require("../utils/problemUtility");
+const { getLanguageById, submitBatch, submitToken } = require("../utils/problemUtility");
 const Problem = require("../models/problem");
-const createProblem=async (req,res)=>
-{
-    const {title,description,difficulty,tags,visibleTestCases,hiddenTestCases,startCode,problemCreator,referenceSolution}= req.body;
- 
-    try{
-         
-            
-      for (const{language,code}of referenceSolution )
-      {
-        const languageId=getLanguageById(language);
+const User = require("../models/userSchema");
 
-        const submissions= visibleTestCases.map((testcase)=>(
-        {
-            source_code:code,
-            language_id:languageId,
-            stdin:testcase.input,
-            expected_output:testcase.output
-        }))
+const createProblem = async (req, res) => {
+    const { title, description, difficulty, tags, visibleTestCases, hiddenTestCases, startCode, referenceSolution } = req.body;
 
-        const submitResult= await submitBatch(submissions);
+    try {
+        for (const { language, code } of referenceSolution) {
+            const languageId = getLanguageById(language);
 
-        const resultToken=submitResult.map((value)=>value.token)
+            const submissions = visibleTestCases.map((testcase) => ({
+                source_code: code,
+                language_id: languageId,
+                stdin: testcase.input,
+                expected_output: testcase.output
+            }));
 
-        const testResult=await submitToken(resultToken);
+            const submitResult = await submitBatch(submissions);
+            const resultToken = submitResult.map((value) => value.token);
+            const testResult = await submitToken(resultToken);
 
-        for(const test of testResult){
-        if(test.status_id!=3){
-         return res.status(400).send("Error Occured");
-        }
-       }
-      }
-      
-          const userProblem =  await Problem.create({
-              ...req.body,
-              problemCreator: req.result._id
-            });
-      
-            res.status(201).send("Problem Saved Successfully");
-
-    }
-    catch(e)
-    {
-        console.log("error"+e);
-    }
-}
-
-const  updateProblem=async (req,res)=>
-{
-    const {id}=req.params
-    const {title,description,difficulty,tags,visibleTestCases,hiddenTestCases,startCode,problemCreator,referenceSolution}= req.body;
-
-    try
-    {
-        const isProblemPresent=Problem.findById(id);
-
-        if(!isProblemPresent)
-        {
-            return res.status(500).send("error occured")
-        }
-           
-        
-      for (const{language,code}of referenceSolution )
-      {
-        const languageId=getLanguageById(language);
-
-        const submissions= visibleTestCases.map((testcase)=>(
-        {
-            source_code:code,
-            language_id:languageId,
-            stdin:testcase.input,
-            expected_output:testcase.output
-        }))
-
-        const submitResult= await submitBatch(submissions);
-
-        const resultToken=submitResult.map((value)=>value.token)
-
-        const testResult=await submitToken(resultToken);
-
-        for(const test of testResult){
-        if(test.status_id!=3){
-         return res.status(400).send("Error Occured");
-        }
-       }
-      }
-
-
-      const updateProblem= Problem.findByIdAndUpdate(id,{...req.body},{new:true})
-
-      if (!updateProblem)
-      {
-        res.send("error occured")
-      }
-      
-    }
-    catch(err)
-    {
-        res.send("error"+err);
-    }
-      
-}
-
-const deleteProblem =async (req,res)=>
-{
-    const {id}=req.params
-   try{
-    const isProblemPresent=Problem.findById(id);
-
-        if(!isProblemPresent)
-        {
-            return res.status(500).send("error occured")
+            for (const test of testResult) {
+                if (test.status_id != 3) {
+                    return res.status(400).send("Error Occurred: reference solution failed on visible test cases");
+                }
+            }
         }
 
-    const problemDeleted= Problem.findOneAndDelete(id)
+        const userProblem = await Problem.create({
+            ...req.body,
+            problemCreator: req.result._id
+        });
 
-    if(!problemDeleted)
-    {
-        return res.send ("promblem is not deletd try again")
+        res.status(201).send("Problem Saved Successfully");
+    } catch (err) {
+        res.status(400).send("Error: " + err.message);
     }
-     res.send("problem is deleted succesfully")      
-   } 
-   catch(err)
-   {
-    res.send("error occured"+err)
-   }
-}
+};
 
-const getProblemById =async (req,res)=>
-{
-    const {id}=req.params
-   try{
-    const getProblem=Problem.findById(id);
+const updateProblem = async (req, res) => {
+    const { id } = req.params;
+    const { referenceSolution, visibleTestCases } = req.body;
 
-        if(!getProblem)
-        {
-            return res.status(500).send("error occured")
+    try {
+        if (!id) {
+            return res.status(400).send("Missing ID field");
         }
-        res.send(getProblem);
 
-    }
-    catch(err)
-    {
-          res.send("error occured " +err)
-    }
-}
-const getAllProblem =async (req,res)=>{
+        const isProblemPresent = await Problem.findById(id);
+        if (!isProblemPresent) {
+            return res.status(404).send("Problem not found");
+        }
 
-}
-module.exports={createProblem,updateProblem,deleteProblem,getProblemById,getAllProblem}
+        if (referenceSolution && visibleTestCases) {
+            for (const { language, code } of referenceSolution) {
+                const languageId = getLanguageById(language);
+
+                const submissions = visibleTestCases.map((testcase) => ({
+                    source_code: code,
+                    language_id: languageId,
+                    stdin: testcase.input,
+                    expected_output: testcase.output
+                }));
+
+                const submitResult = await submitBatch(submissions);
+                const resultToken = submitResult.map((value) => value.token);
+                const testResult = await submitToken(resultToken);
+
+                for (const test of testResult) {
+                    if (test.status_id != 3) {
+                        return res.status(400).send("Error Occurred: reference solution failed on visible test cases");
+                    }
+                }
+            }
+        }
+
+        const updatedProblem = await Problem.findByIdAndUpdate(id, { ...req.body }, { runValidators: true, new: true });
+
+        res.status(200).send(updatedProblem);
+    } catch (err) {
+        res.status(400).send("Error: " + err.message);
+    }
+};
+
+const deleteProblem = async (req, res) => {
+    const { id } = req.params;
+    try {
+        if (!id) {
+            return res.status(400).send("Missing ID field");
+        }
+
+        const deletedProblem = await Problem.findByIdAndDelete(id);
+
+        if (!deletedProblem) {
+            return res.status(404).send("Problem not found");
+        }
+
+        res.status(200).send("Problem deleted successfully");
+    } catch (err) {
+        res.status(400).send("Error: " + err.message);
+    }
+};
+
+const getProblemById = async (req, res) => {
+    const { id } = req.params;
+    try {
+        if (!id) {
+            return res.status(400).send("Missing ID field");
+        }
+
+        const getProblem = await Problem.findById(id);
+
+        if (!getProblem) {
+            return res.status(404).send("Problem not found");
+        }
+
+        res.status(200).send(getProblem);
+    } catch (err) {
+        res.status(400).send("Error: " + err.message);
+    }
+};
+
+const getAllProblem = async (req, res) => {
+    try {
+        const problems = await Problem.find({});
+        res.status(200).send(problems);
+    } catch (err) {
+        res.status(400).send("Error: " + err.message);
+    }
+};
+
+const solvedAllProblembyUser = async (req, res) => {
+    try {
+        const userId = req.result._id;
+        const user = await User.findById(userId).populate({
+            path: "problemSolved",
+            select: "title difficulty tags"
+        });
+
+        res.status(200).send(user.problemSolved);
+    } catch (err) {
+        res.status(400).send("Error: " + err.message);
+    }
+};
+
+module.exports = { createProblem, updateProblem, deleteProblem, getProblemById, getAllProblem, solvedAllProblembyUser };
