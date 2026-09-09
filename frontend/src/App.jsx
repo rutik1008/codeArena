@@ -10,6 +10,7 @@ import ProblemDetail from './pages/ProblemDetail';
 import CreateProblem from './pages/CreateProblem';
 import Dashboard from './pages/Dashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import Verification from './pages/Verification';
 
 export default function App() {
     return (
@@ -64,6 +65,14 @@ export default function App() {
                         element={
                             <ProtectedRoute>
                                 <Dashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/verification"
+                        element={
+                            <ProtectedRoute>
+                                <Verification />
                             </ProtectedRoute>
                         }
                     />

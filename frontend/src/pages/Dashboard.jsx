@@ -49,6 +49,12 @@ export default function Dashboard() {
 
             {error && <div className="auth-error">{error}</div>}
 
+            <Link to="/verification" className="verify-cta">
+                <span className="verify-cta-eyebrow">$ verify --repo</span>
+                <span className="verify-cta-title">AI Code Verification</span>
+                <span className="verify-cta-desc">Link your GitHub repo and answer questions only you could answer →</span>
+            </Link>
+
             <div className="dash-stats">
                 <div className="stat-card">
                     <div className="stat-label">Total solved</div>

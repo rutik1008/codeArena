@@ -30,6 +30,7 @@ export default function Navbar() {
                         <>
                             <Link to="/" className="navlink">Problems</Link>
                             <Link to="/dashboard" className="navlink">Dashboard</Link>
+                            <Link to="/verification" className="navlink">AI Verify</Link>
                             {user.role === 'admin' && (
                                 <Link to="/admin" className="navlink">Manage</Link>
                             )}

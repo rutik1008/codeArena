@@ -123,11 +123,27 @@ const logout = async (req, res) => {
 // GET /user/getProfile  (must run after userMiddleware, needs req.result)
 const getProfile = async (req, res) => {
   try {
-    const { _id, firstName, lastName, emailId, role, problemSolved, createdAt } = req.result
-    res.status(200).json({ _id, firstName, lastName, emailId, role, problemSolved, createdAt })
+    const { _id, firstName, lastName, emailId, role, problemSolved, githubUsername, createdAt } = req.result
+    res.status(200).json({ _id, firstName, lastName, emailId, role, problemSolved, githubUsername, createdAt })
   } catch (e) {
     res.status(400).json({ message: e.message })
   }
 }
 
-module.exports = { register, login, logout, getProfile }
+// PATCH /user/github  (must run after userMiddleware)  { githubUsername }
+// Lets a student link the GitHub account AI Code Verification reads from.
+const updateGithubUsername = async (req, res) => {
+  try {
+    const { githubUsername } = req.body
+    if (!githubUsername) {
+      return res.status(400).json({ message: 'githubUsername is required' })
+    }
+    req.result.githubUsername = githubUsername.trim()
+    await req.result.save()
+    res.status(200).json({ githubUsername: req.result.githubUsername })
+  } catch (e) {
+    res.status(400).json({ message: e.message })
+  }
+}
+
+module.exports = { register, login, logout, getProfile, updateGithubUsername }

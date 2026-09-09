@@ -34,8 +34,14 @@ export function AuthProvider({ children }) {
         }
     };
 
+    const updateGithubUsername = async (githubUsername) => {
+        const res = await api.patch('/user/github', { githubUsername });
+        setUser((u) => (u ? { ...u, githubUsername: res.data.githubUsername } : u));
+        return res.data;
+    };
+
     return (
-        <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+        <AuthContext.Provider value={{ user, loading, login, register, logout, updateGithubUsername }}>
             {children}
         </AuthContext.Provider>
     );

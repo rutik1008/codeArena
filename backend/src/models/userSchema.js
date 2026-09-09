@@ -41,6 +41,10 @@ const userSchema = new Schema({
             ref: 'problem'
         }],
         default: []
+    },
+    githubUsername:{
+        type:String,
+        trim: true
     }
 },{
     timestamps:true
