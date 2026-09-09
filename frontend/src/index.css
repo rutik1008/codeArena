@@ -1,0 +1,125 @@
+:root {
+  --bg: #0B0E14;
+  --surface: #12161F;
+  --surface-raised: #1A1F2B;
+  --border: #232937;
+  --text: #E7E9EE;
+  --text-dim: #8B93A7;
+  --text-faint: #565E70;
+
+  --accent: #F2B84B;
+  --accent-dim: #B8873A;
+  --ok: #4ADE80;
+  --ok-dim: #1E3A2A;
+  --bad: #F87171;
+  --bad-dim: #3A1E1E;
+  --easy: #4ADE80;
+  --medium: #F2B84B;
+  --hard: #F87171;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme="light"] {
+  --bg: #F7F7F5;
+  --surface: #FFFFFF;
+  --surface-raised: #F0F0EE;
+  --border: #E2E2DE;
+  --text: #17191E;
+  --text-dim: #5B5F6B;
+  --text-faint: #9497A1;
+
+  --accent: #C2790C;
+  --accent-dim: #E0A94A;
+  --ok: #16A34A;
+  --ok-dim: #DCFCE7;
+  --bad: #DC2626;
+  --bad-dim: #FEE2E2;
+  --easy: #16A34A;
+  --medium: #C2790C;
+  --hard: #DC2626;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+a { color: inherit; text-decoration: none; }
+
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  font-weight: 600;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-dim);
+  color: #fff;
+}
+
+.page-loading {
+  padding: 80px 0;
+  text-align: center;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-dim);
+}
+
+.auth-error {
+  background: var(--bad-dim);
+  color: var(--bad);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+code, pre, .mono {
+  font-family: var(--font-mono);
+}
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

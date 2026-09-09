@@ -1,0 +1,184 @@
+.cp-page {
+  padding: 40px 0 80px;
+  min-height: calc(100vh - 64px);
+}
+
+.cp-header {
+  margin-bottom: 28px;
+}
+
+.cp-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+.cp-title {
+  font-size: 26px;
+  margin-top: 4px;
+}
+
+.cp-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.cp-section h2 {
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.cp-section-hint {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  margin-bottom: 18px;
+}
+
+.cp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.cp-field {
+  margin-bottom: 16px;
+}
+
+.cp-field label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.cp-field input,
+.cp-field select,
+.cp-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.cp-field textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.cp-field.mono textarea,
+.cp-field.mono input {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.cp-field input:focus,
+.cp-field select:focus,
+.cp-field textarea:focus {
+  outline: none;
+  border-color: var(--accent-dim);
+}
+
+.cp-case-block {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+  background: var(--bg);
+}
+
+.cp-case-remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.cp-case-remove:hover {
+  color: var(--bad);
+  background: var(--bad-dim);
+}
+
+.cp-add-btn {
+  background: var(--surface-raised);
+  color: var(--text-dim);
+  border: 1px dashed var(--border);
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  width: 100%;
+}
+
+.cp-add-btn:hover {
+  color: var(--text);
+  border-color: var(--text-faint);
+}
+
+.cp-lang-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.cp-lang-tab {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.cp-lang-tab.active {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: rgba(242, 184, 75, 0.08);
+}
+
+.cp-submit-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.cp-submit {
+  padding: 12px 28px;
+  background: var(--accent);
+  color: #17130A;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.cp-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cp-status {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.cp-status.ok { color: var(--ok); }
+.cp-status.err { color: var(--bad); }
+
+.cp-denied {
+  text-align: center;
+  padding: 100px 20px;
+  color: var(--text-dim);
+}
